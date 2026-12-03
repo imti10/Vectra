@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VECTRA - Image Processing & Editing App</title>
+    <link rel="stylesheet" href="/frontend/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="/frontend/script.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="logo">V</div>
+        <div>
+            <h1>VECTRA</h1>
+            <p>Image Processing & Editing App</p>
+        </div>
+    </div>
+
+    <div class="header-actions">
+        <button id="newProject" class="header-button">
+            <i class="fa-regular fa-folder"></i> New Project
+        </button>
+        <button id="exportImage" class="header-button export-button">
+            <i class="fa-solid fa-download"></i> Export Image
+        </button>
+    </div>
+</header>
+
+<main class="app-container">
+
+    <aside class="left-panel panel">
+        <h3>TOOLS</h3>
+
+        <div class="tool-list">
+            <button class="tool-btn active" data-tool="crop"><i class="fa-solid fa-crop-simple"></i> Crop</button>
+            <button class="tool-btn" data-tool="resize"><i class="fa-solid fa-up-right-and-down-left-from-center"></i> Resize</button>
+            <button class="tool-btn" data-tool="rotate"><i class="fa-solid fa-rotate"></i> Rotate</button>
+            <button class="tool-btn" data-tool="flip"><i class="fa-solid fa-arrows-left-right"></i> Flip</button>
+            <button class="tool-btn" data-tool="text"><i class="fa-solid fa-font"></i> Text</button>
+            <button class="tool-btn" data-tool="brush"><i class="fa-solid fa-paintbrush"></i> Brush</button>
+            <button class="tool-btn" data-tool="eraser"><i class="fa-solid fa-eraser"></i> Eraser</button>
+        </div>
+
+        <div class="tool-settings" id="cropSettings">
+            <h4>CROP SETTINGS</h4>
+            <label for="cropRatio">Aspect Ratio</label>
+            <select id="cropRatio">
+                <option value="free">Free</option>
+                <option value="1:1">1:1 Square</option>
+                <option value="4:3">4:3</option>
+                <option value="3:4">3:4</option>
+                <option value="16:9">16:9</option>
+                <option value="9:16">9:16</option>
+                <option value="3:2">3:2</option>
+                <option value="2:3">2:3</option>
+                <option value="custom">Custom</option>
+            </select>
+            <div id="customRatioFields" class="custom-fields">
+                <input type="number" id="cropRatioWidth" value="1" min="1">
+                <input type="number" id="cropRatioHeight" value="1" min="1">
+            </div>
+            <p class="help-text">Drag over the image to select the crop area.</p>
+            <button id="applyCrop" class="primary-button" disabled>Apply Crop</button>
+            <button id="cancelCrop" class="secondary-button">Cancel Selection</button>
+        </div>
+
+        <div class="tool-settings" id="resizeSettings">
+            <h4>RESIZE SETTINGS</h4>
+            <label for="resizeWidth">Width (px)</label>
+            <input type="number" id="resizeWidth" min="1">
+            <label for="resizeHeight">Height (px)</label>
+            <input type="number" id="resizeHeight" min="1">
+            <label class="checkbox-label"><input type="checkbox" id="lockAspect" checked> Maintain aspect ratio</label>
+            <button id="applyResize" class="primary-button">Apply Resize</button>
+            <button id="cancelResize" class="secondary-button">Reset Dimensions</button>
+        </div>
+
+        <div class="tool-settings" id="rotateSettings">
+            <h4>ROTATE IMAGE</h4>
+            <div class="two-buttons">
+                <button id="rotateLeft" class="secondary-button"><i class="fa-solid fa-rotate-left"></i> Left 90°</button>
+                <button id="rotateRight" class="secondary-button"><i class="fa-solid fa-rotate-right"></i> Right 90°</button>
+            </div>
+        </div>
+
+        <div class="tool-settings" id="flipSettings">
+            <h4>FLIP IMAGE</h4>
+            <button id="flipHorizontal" class="secondary-button">Flip Horizontal</button>
+            <button id="flipVertical" class="secondary-button">Flip Vertical</button>
+        </div>
+
+        <div class="tool-settings" id="textSettings">
+            <h4>TEXT SETTINGS</h4>
+            <label for="textContent">Text</label>
+            <textarea id="textContent" rows="3" placeholder="Enter your text"></textarea>
+            <label for="fontSize">Font Size</label>
+            <input type="number" id="fontSize" value="50" min="8" max="500">
+            <label for="fontFamily">Font Family</label>
+            <select id="fontFamily">
+                <option value="Arial">Arial</option>
+                <option value="Georgia">Georgia</option>
+                <option value="Times New Roman">Times New Roman</option>
+                <option value="Verdana">Verdana</option>
+                <option value="Courier New">Courier New</option>
+                <option value="Impact">Impact</option>
+                <option value="Trebuchet MS">Trebuchet MS</option>
+            </select>
+            <label for="fontWeight">Font Style</label>
+            <select id="fontWeight">
+                <option value="normal">Normal</option>
+                <option value="bold">Bold</option>
+                <option value="italic">Italic</option>
+                <option value="bold italic">Bold Italic</option>
+            </select>
+            <label for="fontColor">Text Colour</label>
+            <input type="color" id="fontColor" value="#ffffff">
+            <label class="checkbox-label"><input type="checkbox" id="textShadow" checked> Text shadow</label>
+            <p class="help-text">Click on the image to place the text.</p>
+        </div>
+
+        <div class="tool-settings" id="brushSettings">
+            <h4>BRUSH SETTINGS</h4>
+            <label>Brush Colour</label>
+            <div class="color-options">
+                <button class="color-option selected" data-color="#ff3030" style="background:#ff3030"></button>
+                <button class="color-option" data-color="#ffffff" style="background:#ffffff"></button>
+                <button class="color-option" data-color="#000000" style="background:#000000"></button>
+                <button class="color-option" data-color="#00aaff" style="background:#00aaff"></button>
+                <button class="color-option" data-color="#00c853" style="background:#00c853"></button>
+                <button class="color-option" data-color="#ffeb3b" style="background:#ffeb3b"></button>
+                <button class="color-option" data-color="#ff9800" style="background:#ff9800"></button>
+                <button class="color-option" data-color="#9c27b0" style="background:#9c27b0"></button>
+            </div>
+            <label for="customBrushColor">Custom Colour</label>
+            <input type="color" id="customBrushColor" value="#ff3030">
+            <label for="brushSize">Brush Size</label>
+            <input type="range" id="brushSize" min="1" max="80" value="8">
+            <span id="brushSizeValue">8</span>
+            <p class="help-text">Drag on the image to draw or erase brush strokes.</p>
+        </div>
+
+        <div class="panel-divider"></div>
+
+        <h3>FILTERS</h3>
+
+        <div class="filter-list">
+
+            <div class="filter-item">
+                <button class="filter-btn" data-filter="grayscale">
+                    <i class="fa-solid fa-circle-half-stroke"></i> Grayscale
+                </button>
+                <button class="filter-apply" data-apply-filter="grayscale">Apply</button>
+            </div>
+
+            <div class="filter-item">
+                <button class="filter-btn" data-filter="bw">
+                    <i class="fa-solid fa-circle"></i> B&W
+                </button>
+                <button class="filter-apply" data-apply-filter="bw">Apply</button>
+            </div>
+
+            <div class="filter-item">
+                <button class="filter-btn" data-filter="blur">
+                    <i class="fa-solid fa-camera"></i> Blur
+                </button>
+                <button class="filter-apply" data-apply-filter="blur">Apply</button>
+            </div>
+
+            <div class="filter-item">
+                <button class="filter-btn" data-filter="sharpen">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Sharpen
+                </button>
+                <button class="filter-apply" data-apply-filter="sharpen">Apply</button>
+            </div>
+
+            <div class="filter-item">
+                <button class="filter-btn" data-filter="sepia">
+                    <i class="fa-solid fa-circle-nodes"></i> Sepia
+                </button>
+                <button class="filter-apply" data-apply-filter="sepia">Apply</button>
+            </div>
+
+            <div class="filter-item">
+                <button class="filter-btn" data-filter="vibrance">
+                    <i class="fa-solid fa-sun"></i> Vibrance
+                </button>
+                <button class="filter-apply" data-apply-filter="vibrance">Apply</button>
+            </div>
+
+        </div>
+    </aside>
+
+    <section class="center-panel">
+        <div class="editor-panel panel">
+
+            <div class="editor-toolbar">
+                <div class="zoom-controls">
+                    <button id="zoomOut"><i class="fa-solid fa-minus"></i></button>
+                    <span id="zoomValue">100%</span>
+                    <button id="zoomIn"><i class="fa-solid fa-plus"></i></button>
+                </div>
+
+                <div class="toolbar-separator"></div>
+
+                <div class="view-tools">
+                    <button id="panTool" title="Pan"><i class="fa-regular fa-hand"></i></button>
+                    <button id="zoomTool" title="Zoom"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+
+                <div class="view-switch">
+                    <button id="originalBtn">Original</button>
+                    <button id="editedBtn" class="selected">Edited</button>
+                </div>
+            </div>
+
+            <div id="imageWorkspace">
+                <div id="emptyState">
+                    <i class="fa-regular fa-image"></i>
+                    <h2>No Image Selected</h2>
+                    <p>Upload an image to start editing</p>
+                    <button id="uploadButton" class="primary-button">Open Image</button>
+                </div>
+
+                <canvas id="editorCanvas"></canvas>
+                <img id="originalLarge" alt="Original image preview">
+            </div>
+
+        </div>
+    </section>
+
+    <aside class="right-panel panel">
+
+        <h3><i class="fa-solid fa-sliders"></i> ADJUSTMENTS</h3>
+
+        <div class="adjustment-item">
+            <div class="adjustment-heading">
+                <i class="fa-solid fa-sun"></i>
+                <label for="brightness">Brightness</label>
+                <span id="brightnessValue">0</span>
+            </div>
+            <input type="range" id="brightness" min="-100" max="100" value="0">
+        </div>
+
+        <div class="adjustment-item">
+            <div class="adjustment-heading">
+                <i class="fa-solid fa-circle-half-stroke"></i>
+                <label for="contrast">Contrast</label>
+                <span id="contrastValue">10</span>
+            </div>
+            <input type="range" id="contrast" min="-100" max="100" value="10">
+        </div>
+
+        <div class="adjustment-item">
+            <div class="adjustment-heading">
+                <i class="fa-solid fa-droplet"></i>
+                <label for="saturation">Saturation</label>
+                <span id="saturationValue">0</span>
+            </div>
+            <input type="range" id="saturation" min="-100" max="100" value="0">
+        </div>
+
+        <div class="adjustment-item">
+            <div class="adjustment-heading">
+                <i class="fa-solid fa-temperature-half"></i>
+                <label for="exposure">Exposure</label>
+                <span id="exposureValue">0</span>
+            </div>
+            <input type="range" id="exposure" min="-100" max="100" value="0">
+        </div>
+
+        <div class="adjustment-item">
+            <div class="adjustment-heading">
+                <i class="fa-solid fa-mountain-sun"></i>
+                <label for="highlights">Highlights</label>
+                <span id="highlightsValue">0</span>
+            </div>
+            <input type="range" id="highlights" min="-100" max="100" value="0">
+        </div>
+
+        <div class="adjustment-item">
+            <div class="adjustment-heading">
+                <i class="fa-solid fa-circle-half-stroke"></i>
+                <label for="shadows">Shadows</label>
+                <span id="shadowsValue">0</span>
+            </div>
+            <input type="range" id="shadows" min="-100" max="100" value="0">
+        </div>
+
+        <div class="panel-divider"></div>
+
+        <h3><i class="fa-solid fa-clock-rotate-left"></i> HISTORY</h3>
+
+        <div class="history-actions">
+            <button id="undoBtn"><i class="fa-solid fa-rotate-left"></i> Undo</button>
+            <button id="redoBtn"><i class="fa-solid fa-rotate-right"></i> Redo</button>
+        </div>
+
+        <div id="historyList"></div>
+
+        <button id="resetBtn" class="reset-button">
+            <i class="fa-solid fa-arrow-rotate-left"></i> Reset Image
+        </button>
+
+    </aside>
+
+</main>
+
+<input type="file" id="imageInput" accept="image/*" hidden>
+
+</body>
+</html>
